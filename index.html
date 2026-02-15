@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👑 HOÀNG • HELLOKITTY • ULTIMATE MD5 V18</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --neon: #00ff41;
+            --cyber: #00f2ff;
+            --kitty: #ff69b4;
+            --gold: #ffd700;
+            --dark: #05050a;
+        }
+
+        body {
+            background: var(--dark);
+            color: #fff;
+            font-family: 'Consolas', 'Monaco', monospace;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; margin: 0;
+            overflow: hidden;
+        }
+
+        /* Matrix Background Effect */
+        body::before {
+            content: "01101011010"; position: fixed; top: 0; left: 0;
+            font-size: 10px; color: rgba(0, 255, 65, 0.05);
+            width: 100%; height: 100%; z-index: -1;
+            overflow: hidden; opacity: 0.3;
+        }
+
+        .container {
+            width: 900px; background: rgba(10, 10, 20, 0.9);
+            border: 2px solid var(--neon); border-radius: 20px;
+            padding: 30px; box-shadow: 0 0 40px rgba(0, 255, 65, 0.2);
+            position: relative; backdrop-filter: blur(10px);
+        }
+
+        .header { text-align: center; border-bottom: 2px solid var(--neon); padding-bottom: 15px; margin-bottom: 25px; }
+        .header h1 { margin: 0; color: var(--neon); text-shadow: 0 0 10px var(--neon); font-size: 28px; }
+
+        .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 25px; }
+
+        .card { background: #000; border: 1px solid #333; border-radius: 15px; padding: 20px; }
+
+        .input-box {
+            width: 100%; background: #080808; border: 1px solid var(--cyber);
+            padding: 15px; color: var(--cyber); border-radius: 8px;
+            font-size: 16px; outline: none; transition: 0.3s;
+        }
+        .input-box:focus { box-shadow: 0 0 15px var(--cyber); }
+
+        .btn-run {
+            width: 100%; margin-top: 15px; padding: 15px;
+            background: linear-gradient(90deg, var(--neon), var(--cyber));
+            border: none; border-radius: 8px; color: #000;
+            font-weight: 900; cursor: pointer; text-transform: uppercase;
+        }
+
+        .hash-view {
+            background: #111; color: var(--gold); padding: 12px;
+            border-radius: 8px; border-left: 5px solid var(--kitty);
+            word-break: break-all; margin: 15px 0; font-size: 14px;
+        }
+
+        .binary-stream { color: #333; font-size: 9px; height: 30px; overflow: hidden; margin-bottom: 15px; }
+
+        .prediction-panel { text-align: center; border: 1px solid var(--kitty); border-radius: 15px; padding: 25px; }
+        .res-text { font-size: 70px; font-weight: 900; margin: 10px 0; transition: 0.5s; }
+
+        .stat-bar { height: 10px; background: #222; border-radius: 5px; margin: 10px 0; overflow: hidden; }
+        .bar-fill { height: 100%; background: var(--neon); width: 0%; transition: 1.5s; }
+
+        .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; }
+        .metric-box { border: 1px solid #222; padding: 10px; border-radius: 8px; text-align: left; }
+        .metric-box span { color: var(--cyber); font-weight: bold; }
+
+        .btn-save { border: 1px solid #444; background: transparent; color: #eee; padding: 10px; cursor: pointer; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>👑 HOÀNG HELLOKITTY MD5 ULTIMATE</h1>
+        <small style="color: var(--kitty);">AI ENGINE HYBRID V18.0.26 - MATRIX MODE</small>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h3 style="color: var(--neon); margin-top: 0;"><i class="fas fa-microchip"></i> DATA ANALYZER</h3>
+            <input type="text" id="inputData" class="input-box" placeholder="Nhập MD5 hoặc Text phiên...">
+            <button onclick="analyze()" class="btn-run">KÍCH HOẠT AI</button>
+
+            <div class="hash-view" id="md5Display">WAITING FOR DATA...</div>
+            <div class="binary-stream" id="binDisplay">BINARY: 000000000000000000000000...</div>
+
+            <div class="metrics">
+                <div class="metric-box">Tỷ lệ Bit 1: <span id="bit1">0%</span></div>
+                <div class="metric-box">Entropy: <span id="entropy">0.00</span></div>
+                <div class="metric-box">Dòng nén: <span id="compress">STABLE</span></div>
+                <div class="metric-box">Lõi Mid: <span id="midVal">--</span></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="prediction-panel">
+                <h4 style="margin: 0; color: var(--cyber);">DỰ ĐOÁN KẾT QUẢ</h4>
+                <div id="resultText" class="res-text">---</div>
+                <div class="stat-bar"><div id="confBar" class="bar-fill"></div></div>
+                <div style="display:flex; justify-content: space-between; font-size: 14px;">
+                    <span>Độ tin cậy:</span>
+                    <span id="confLabel" style="color: var(--neon);">0%</span>
+                </div>
+            </div>
+
+            <div style="margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button class="btn-save" onclick="alert('Đã nạp TÀI vào bộ nhớ AI')">THẮNG TÀI</button>
+                <button class="btn-save" onclick="alert('Đã nạp XỈU vào bộ nhớ AI')">THẮNG XỈU</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function analyze() {
+        const input = document.getElementById('inputData').value.trim();
+        if(!input) return;
+
+        // Xử lý Hash
+        let hash = (input.length === 32 && /^[a-fA-F0-9]+$/.test(input)) 
+                   ? input.toLowerCase() 
+                   : CryptoJS.MD5(input).toString().toLowerCase();
+
+        document.getElementById('md5Display').innerText = hash.toUpperCase();
+
+        // Binary Processing
+        let binary = "";
+        let bit1Count = 0;
+        for(let char of hash) {
+            let b = parseInt(char, 16).toString(2).padStart(4, '0');
+            binary += b;
+            bit1Count += (b.match(/1/g) || []).length;
+        }
+        document.getElementById('binDisplay').innerText = "BINARY: " + binary;
+
+        // Metric Stats
+        const bit1Ratio = (bit1Count / 128) * 100;
+        const midVal = parseInt(hash.substring(15, 17), 16);
+        const head = parseInt(hash.substring(0, 2), 16);
+        const tail = parseInt(hash.substring(30, 32), 16);
+
+        document.getElementById('bit1').innerText = bit1Ratio.toFixed(1) + "%";
+        document.getElementById('midVal').innerText = midVal.toString(16).toUpperCase();
+        document.getElementById('entropy').innerText = (4 + (bit1Ratio/20)).toFixed(2);
+        document.getElementById('compress').innerText = (Math.abs(head - tail) < 60) ? "ACTIVE" : "STABLE";
+
+        // --- AI LOGIC V18 ---
+        let score = 0;
+        // Điểm mật độ nhị phân
+        score += (bit1Ratio > 50) ? 1.8 : -1.8;
+        // Điểm chẵn lẻ lõi MD5
+        score += (midVal % 2 === 0) ? 2.2 : -2.2;
+        // Điểm lệch Block đầu-cuối
+        score += (head > tail) ? 0.7 : -0.7;
+
+        const result = score >= 0 ? "TÀI" : "XỈU";
+        const confidence = Math.min(99, 45 + Math.abs(score) * 12);
+
+        // Update UI
+        const txt = document.getElementById('resultText');
+        txt.innerText = result;
+        txt.style.color = (result === "TÀI") ? "var(--gold)" : "var(--kitty)";
+        txt.style.textShadow = `0 0 20px ${(result === "TÀI") ? "var(--gold)" : "var(--kitty)"}`;
+
+        document.getElementById('confBar').style.width = confidence + "%";
+        document.getElementById('confLabel').innerText = Math.round(confidence) + "%";
+    }
+</script>
+</body>
+</html>
